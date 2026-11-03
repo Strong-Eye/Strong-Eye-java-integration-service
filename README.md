@@ -1,1 +1,1 @@
-# Strong-Eye-Strong-Eye-java-integration-service
+# Strong-Eye-java-integration-service
