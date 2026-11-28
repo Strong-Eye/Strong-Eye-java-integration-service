@@ -1,6 +1,7 @@
 package school.sptech;
 
 import io.github.cdimascio.dotenv.Dotenv;
+import school.sptech.exception.ConfiguracaoInvalidaException;
 
 public class Configuracao {
 

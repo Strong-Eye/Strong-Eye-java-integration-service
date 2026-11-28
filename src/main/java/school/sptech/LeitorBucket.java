@@ -1,6 +1,6 @@
 package school.sptech;
 
-import entities.Leitura;
+import school.sptech.entity.Leitura;
 import software.amazon.awssdk.core.sync.ResponseTransformer;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;

@@ -1,8 +1,10 @@
 package school.sptech;
 
-import entities.Leitura;
-import entities.Parametro;
-import entities.Radar;
+import school.sptech.entity.Leitura;
+import school.sptech.entity.Parametro;
+import school.sptech.entity.Radar;
+import school.sptech.dao.RadarDao;
+import school.sptech.exception.ConfiguracaoInvalidaException;
 
 import java.util.ArrayList;
 import java.util.HashSet;

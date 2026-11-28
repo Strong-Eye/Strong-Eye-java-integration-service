@@ -1,15 +1,12 @@
-package entities;
+package school.sptech.entity;
 
 public class Radar {
-
     private Integer id;
     private Integer fkEmpresa;
     private String uuid;
+    private String nome;
     private String modelo;
     private Integer status;
-
-    public Radar() {
-    }
 
     public Integer getId() {
         return id;
@@ -33,6 +30,14 @@ public class Radar {
 
     public void setUuid(String uuid) {
         this.uuid = uuid;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
     }
 
     public String getModelo() {

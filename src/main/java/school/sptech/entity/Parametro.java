@@ -1,15 +1,11 @@
-package entities;
+package school.sptech.entity;
 
 public class Parametro {
-
     private Integer fkComponente;
     private Integer fkRadar;
     private String nome;
-    private Double valorMaximo;
-    private Double valorMinimo;
-
-    public Parametro() {
-    }
+    private Double valorAlerta;
+    private Double valorChamado;
 
     public Integer getFkComponente() {
         return fkComponente;
@@ -35,20 +31,20 @@ public class Parametro {
         this.nome = nome;
     }
 
-    public Double getValorMaximo() {
-        return valorMaximo;
+    public Double getValorAlerta() {
+        return valorAlerta;
     }
 
     public void setValorMaximo(Double valorMaximo) {
-        this.valorMaximo = valorMaximo;
+        this.valorAlerta = valorMaximo;
     }
 
-    public Double getValorMinimo() {
-        return valorMinimo;
+    public Double getValorChamado() {
+        return valorChamado;
     }
 
-    public void setValorMinimo(Double valorMinimo) {
-        this.valorMinimo = valorMinimo;
+    public void setValorChamado(Double valorChamado) {
+        this.valorChamado = valorChamado;
     }
 
     @Override
@@ -56,8 +52,8 @@ public class Parametro {
         return "Parametro{" +
                 "componente='" + nome + '\'' +
                 ", fkRadar=" + fkRadar +
-                ", valorMaximo=" + valorMaximo +
-                ", valorMinimo=" + valorMinimo +
+                ", valorAlerta=" + valorAlerta +
+                ", valorChamado=" + valorChamado +
                 '}';
     }
 }

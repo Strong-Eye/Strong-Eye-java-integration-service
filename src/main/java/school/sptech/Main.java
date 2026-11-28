@@ -1,7 +1,9 @@
 package school.sptech;
 
-import entities.Leitura;
+import school.sptech.entity.Leitura;
 import org.springframework.dao.DataAccessException;
+import school.sptech.dao.RadarDao;
+import school.sptech.exception.ConfiguracaoInvalidaException;
 
 import java.util.List;
 import java.util.Locale;

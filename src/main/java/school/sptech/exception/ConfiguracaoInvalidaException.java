@@ -1,4 +1,4 @@
-package school.sptech;
+package school.sptech.exception;
 
 public class ConfiguracaoInvalidaException extends RuntimeException {
 

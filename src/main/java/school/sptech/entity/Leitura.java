@@ -1,4 +1,4 @@
-package entities;
+package school.sptech.entity;
 
 public class Leitura {
 

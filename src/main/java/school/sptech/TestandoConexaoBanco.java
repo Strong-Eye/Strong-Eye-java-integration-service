@@ -1,9 +1,11 @@
 package school.sptech;
 
-import entities.Parametro;
-import entities.Radar;
+import school.sptech.entity.Parametro;
+import school.sptech.entity.Radar;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import school.sptech.dao.RadarDao;
+import school.sptech.exception.ConfiguracaoInvalidaException;
 
 import java.util.List;
 

@@ -1,6 +1,6 @@
 package school.sptech;
 
-import entities.Leitura;
+import school.sptech.entity.Leitura;
 
 import java.util.List;
 

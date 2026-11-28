@@ -1,14 +1,13 @@
-package school.sptech;
+package school.sptech.dao;
 
-import entities.Parametro;
-import entities.Radar;
+import school.sptech.entity.Parametro;
+import school.sptech.entity.Radar;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.List;
 
 public class RadarDao {
-
     private final JdbcTemplate jdbcTemplate;
 
     public RadarDao(JdbcTemplate jdbcTemplate) {
@@ -17,13 +16,17 @@ public class RadarDao {
 
     public List<Radar> listarRadaresAtivos(Integer idEmpresa) {
         return jdbcTemplate.query(
-                "SELECT id, fk_empresa, uuid, modelo, status FROM radares WHERE fk_empresa = ? AND status = 1",
+                "SELECT id, fk_empresa, uuid, nome, modelo, status\n" +
+                        "FROM radares\n" +
+                        "WHERE fk_empresa = ? AND status = 1;",
                 new BeanPropertyRowMapper<>(Radar.class), idEmpresa);
     }
 
     public Radar buscarPorUuid(String uuid) {
         List<Radar> radares = jdbcTemplate.query(
-                "SELECT id, fk_empresa, uuid, modelo, status FROM radares WHERE uuid = ?",
+                "SELECT id, fk_empresa, uuid, nome, modelo, status\n" +
+                        "FROM radares\n" +
+                        "WHERE uuid = ?;",
                 new BeanPropertyRowMapper<>(Radar.class), uuid);
 
         if (radares.isEmpty()) {
@@ -34,11 +37,13 @@ public class RadarDao {
 
     public List<Parametro> buscarParametros(Integer idRadar) {
         return jdbcTemplate.query("""
-                        SELECT p.fk_componente, p.fk_radar, c.nome, p.valor_maximo, p.valor_minimo
-                        FROM parametros p
-                        INNER JOIN componentes c ON p.fk_componente = c.id
-                        WHERE p.fk_radar = ?
+                            SELECT p.fk_componente, p.fk_radar, c.nome, p.valor_alerta, p.valor_chamado
+                                FROM parametros p
+                                INNER JOIN componentes c ON c.id = p.fk_componente
+                            WHERE p.fk_radar = ?;
                         """,
                 new BeanPropertyRowMapper<>(Parametro.class), idRadar);
     }
+
+
 }
