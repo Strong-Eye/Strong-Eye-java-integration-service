@@ -1,3 +1,5 @@
 executar-aws.sh
 executar-aws.bat
 .idea/
+.env
+.env.*
