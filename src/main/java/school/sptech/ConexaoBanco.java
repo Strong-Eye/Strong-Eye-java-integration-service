@@ -4,8 +4,6 @@ import org.apache.commons.dbcp2.BasicDataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 public class ConexaoBanco {
-
-    // Variáveis
     private final JdbcTemplate jdbcTemplate;
     private final BasicDataSource basicDataSource;
 
