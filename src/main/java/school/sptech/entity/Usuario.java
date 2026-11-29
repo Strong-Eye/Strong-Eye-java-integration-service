@@ -2,6 +2,7 @@ package school.sptech.entity;
 
 public class Usuario {
     private Integer id;
+    private String nome;
     private String email;
 
     public Integer getId() {
@@ -10,6 +11,14 @@ public class Usuario {
 
     public void setId(Integer id) {
         this.id = id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
     }
 
     public String getEmail() {
@@ -24,6 +33,7 @@ public class Usuario {
     public String toString() {
         return "Usuario{" +
                 "id=" + id +
+                ", nome='" + nome + '\'' +
                 ", email='" + email + '\'' +
                 '}';
     }
