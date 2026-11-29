@@ -7,7 +7,7 @@ import java.net.http.HttpResponse;//Resposta que o Jira devolve para o Java(HTTP
 import java.nio.charset.StandardCharsets;//Converte caracteres especiais
 import java.util.Base64;//Cria o cabeçalho do Jira
 
-public class JiraService {
+public class JiraChamadoService {
 
     //variáveis
     private final String baseUrl;
@@ -18,7 +18,7 @@ public class JiraService {
     private final HttpClient httpClient;
 
     //Recebe as informações necessárias para o Java saber qual Jira/espaço usar e como se autenticar.
-    public JiraService(String baseUrl, String email, String apiToken, String projectKey, String issueType) {
+    public JiraChamadoService(String baseUrl, String email, String apiToken, String projectKey, String issueType) {
         this.baseUrl = baseUrl;//endereço do Jira
         this.email = email;//e-mail da conta do Jira
         this.apiToken = apiToken;//token da API do Jira
@@ -29,7 +29,7 @@ public class JiraService {
     }
 
     // A classe transforma isso em uma requisição para o Jira.
-    public String criarSolicitacao(String summary, String description) throws Exception {
+    public JiraIssueResult criarSolicitacao(String summary, String description) throws Exception {
         String credenciais = Base64.getEncoder().encodeToString(
                 (email + ":" + apiToken).getBytes(StandardCharsets.UTF_8)
         );
@@ -50,14 +50,17 @@ public class JiraService {
         //pega o código HTTP da resposta.
         if (response.statusCode() == 201) { //Se a requisição foi aceita
             String body = response.body();
-            // Extração simples do "key" sem depender de biblioteca externa de JSON
+            // Extração simples do "key" e "id" sem depender de biblioteca externa de JSON
             String key = extrairCampo(body, "\"key\"");
-            System.out.println("INFO - Solicitação criada no Jira com sucesso: " + key);
-            return key;
+            String idTexto = extrairCampo(body, "\"id\"");
+            Long id = null;
+            try { id = idTexto == null ? null : Long.valueOf(idTexto); } catch (Exception ignored) {}
+            Mensagem.mostrar("INFO - Solicitação criada no Jira com sucesso: " + key + " (id=" + id + ")");
+            return new JiraIssueResult(key, id);
         } else {
 
-            System.out.println("ERRO - Falha ao criar solicitação no Jira. Status: " + response.statusCode());
-            System.out.println("Resposta: " + response.body());
+            Mensagem.mostrar("ERRO - Falha ao criar solicitação no Jira. Status: " + response.statusCode());
+            Mensagem.mostrar("Resposta: " + response.body());
             return null;
         }
     }

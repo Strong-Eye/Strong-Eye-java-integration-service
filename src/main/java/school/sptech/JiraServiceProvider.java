@@ -7,11 +7,6 @@ import school.sptech.exception.ConfiguracaoInvalidaException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
-/**
- * JiraServiceProvider: fornece instâncias configuradas de serviços relacionados ao Jira
- * (JiraChamadoService e JiraConsultaService) a partir das credenciais em integracao_jira.
- * Mantém cache por empresa.
- */
 public class JiraServiceProvider {
     private final IntegracaoJiraDao integracaoJiraDao;
     private final Map<Integer, JiraChamadoService> chamadoCache = new ConcurrentHashMap<>();
@@ -56,12 +51,18 @@ public class JiraServiceProvider {
         try {
             EmpresaIntegracaoJira cfg = integracaoJiraDao.buscarPorEmpresa(idEmpresa);
             if (cfg != null) {
-                Mensagem.mostrar("INFO - JiraConsultaService criado para empresa " + idEmpresa);
+                String jqlToUse = cfg.getJiraSyncJql();
+                if (jqlToUse == null || jqlToUse.isBlank()) {
+                    // fallback seguro para project key
+                    String project = cfg.getJiraProjectKey();
+                    jqlToUse = project != null && !project.isBlank() ? "project = " + project + " AND updated >= -1d" : "updated >= -1d";
+                }
+                Mensagem.mostrar("INFO - JiraConsultaService criado para empresa " + idEmpresa + " usando JQL: " + jqlToUse);
                 return new JiraConsultaService(
                         cfg.getJiraBaseUrl(),
                         cfg.getJiraEmail(),
                         cfg.getJiraApiToken(),
-                        jql,
+                        jqlToUse,
                         chamadoDao,
                         radarDao
                 );
