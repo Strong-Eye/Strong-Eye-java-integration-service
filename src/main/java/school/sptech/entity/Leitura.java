@@ -8,6 +8,7 @@ public class Leitura {
     private Double ram;
     private Double disco;
     private Double rede;
+    private Double redeMbps;
     private Integer totalProcessos;
     private String dataHora;
 
@@ -23,6 +24,14 @@ public class Leitura {
         this.dataHora = dataHora;
     }
 
+    public void setRedeMbps(Double redeMbps) {
+        this.redeMbps = redeMbps;
+    }
+
+    public Double getRedeMbps() {
+        return redeMbps;
+    }
+
     public Double getValorPorComponente(String nomeComponente) {
         switch (nomeComponente.toLowerCase()) {
             case "cpu":
@@ -33,6 +42,9 @@ public class Leitura {
                 return disco;
             case "rede":
                 return rede;
+            case "bytes_enviados" :
+            case "rede_mbps":
+                return redeMbps;
             default:
                 return null;
         }

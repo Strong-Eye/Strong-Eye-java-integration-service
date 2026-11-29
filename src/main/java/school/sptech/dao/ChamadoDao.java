@@ -89,6 +89,35 @@ public class ChamadoDao {
                 dataAssumido, dataResolucao, dataAtualizacao, jiraId);
     }
 
+    /**
+     * Atribui responsável por id do chamado. Usa COALESCE para data_assumido
+     * para preservar data da primeira atribuição quando aplicável.
+     */
+    public int atribuirResponsavelPorId(Integer idChamado, Integer idUsuario, Timestamp dataAssumido, Timestamp dataAtualizacao) {
+        return jdbcTemplate.update("""
+                        UPDATE chamados
+                            SET fk_usuario_responsavel = ?,
+                                data_assumido = COALESCE(data_assumido, ?),
+                                data_atualizacao = ?
+                        WHERE id = ?;
+                        """,
+                idUsuario, dataAssumido, dataAtualizacao, idChamado);
+    }
+
+    /**
+     * Atribui responsável por e-mail (procura usuário pelo email).
+     */
+    public int atribuirResponsavelPorEmail(Integer idChamado, String email, Timestamp dataAssumido, Timestamp dataAtualizacao) {
+        return jdbcTemplate.update("""
+                        UPDATE chamados
+                            SET fk_usuario_responsavel = (SELECT u.id FROM usuarios u WHERE LOWER(TRIM(u.email)) = LOWER(TRIM(?))),
+                                data_assumido = COALESCE(data_assumido, ?),
+                                data_atualizacao = ?
+                        WHERE id = ?;
+                        """,
+                email, dataAssumido, dataAtualizacao, idChamado);
+    }
+
     // Atualiza campos locais do chamado baseado em leitura (quando não queremos alterar valor_medido)
     public int atualizarPorId(Integer idChamado, Integer status, String statusJira, String responsavelEmail,
                               Timestamp dataAssumido, Timestamp dataResolucao, Timestamp dataAtualizacao) {

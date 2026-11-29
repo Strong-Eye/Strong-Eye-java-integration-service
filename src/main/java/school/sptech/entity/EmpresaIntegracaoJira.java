@@ -10,6 +10,7 @@ public class EmpresaIntegracaoJira {
     private String jiraApiToken;
     private String jiraProjectKey;
     private String jiraIssueType;
+    private String jiraSyncJql;
     private Timestamp dataCadastro;
     private Timestamp dataAtualizacao;
 
@@ -33,6 +34,9 @@ public class EmpresaIntegracaoJira {
 
     public String getJiraIssueType() { return jiraIssueType; }
     public void setJiraIssueType(String jiraIssueType) { this.jiraIssueType = jiraIssueType; }
+
+    public String getJiraSyncJql() { return jiraSyncJql; }
+    public void setJiraSyncJql(String jiraSyncJql) { this.jiraSyncJql = jiraSyncJql; }
 
     public Timestamp getDataCadastro() { return dataCadastro; }
     public void setDataCadastro(Timestamp dataCadastro) { this.dataCadastro = dataCadastro; }

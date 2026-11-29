@@ -17,6 +17,7 @@ public class IntegracaoJiraDao {
                     SELECT id, fk_empresa AS fkEmpresa, jira_base_url AS jiraBaseUrl,
                            jira_email AS jiraEmail, jira_api_token AS jiraApiToken,
                            jira_project_key AS jiraProjectKey, jira_issue_type AS jiraIssueType,
+                           NULL AS jiraSyncJql,
                            data_cadastro AS dataCadastro, data_atualizacao AS dataAtualizacao
                     FROM integracao_jira
                     WHERE fk_empresa = ?
