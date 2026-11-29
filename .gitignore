@@ -3,3 +3,7 @@ executar-aws.bat
 .idea/
 .env
 .env.*
+
+relatorio.md
+
+.env

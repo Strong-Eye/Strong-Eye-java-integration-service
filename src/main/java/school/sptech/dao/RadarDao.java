@@ -1,5 +1,6 @@
 package school.sptech.dao;
 
+import school.sptech.entity.Componente;
 import school.sptech.entity.Parametro;
 import school.sptech.entity.Radar;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
@@ -45,5 +46,9 @@ public class RadarDao {
                 new BeanPropertyRowMapper<>(Parametro.class), idRadar);
     }
 
-
+    public List<Componente> listarComponentes() {
+        return jdbcTemplate.query(
+                "SELECT id, nome FROM componentes;",
+                new BeanPropertyRowMapper<>(Componente.class));
+    }
 }

@@ -35,7 +35,7 @@ public class Parametro {
         return valorAlerta;
     }
 
-    public void setValorMaximo(Double valorMaximo) {
+    public void setValorAlerta(Double valorMaximo) {
         this.valorAlerta = valorMaximo;
     }
 
