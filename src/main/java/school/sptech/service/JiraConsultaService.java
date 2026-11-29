@@ -1,5 +1,6 @@
-package school.sptech;
+package school.sptech.service;
 
+import school.sptech.Mensagem;
 import school.sptech.dao.ChamadoDao;
 import school.sptech.dao.RadarDao;
 import school.sptech.entity.Componente;

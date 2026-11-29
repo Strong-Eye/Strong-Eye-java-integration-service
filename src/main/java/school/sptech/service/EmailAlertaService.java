@@ -1,10 +1,12 @@
-package school.sptech;
+package school.sptech.service;
 
 import org.simplejavamail.api.email.Email;
 import org.simplejavamail.api.mailer.Mailer;
 import org.simplejavamail.api.mailer.config.TransportStrategy;
 import org.simplejavamail.email.EmailBuilder;
 import org.simplejavamail.mailer.MailerBuilder;
+import school.sptech.Mensagem;
+
 import java.util.Locale;
 
 public class EmailAlertaService {

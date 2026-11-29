@@ -1,4 +1,6 @@
-package school.sptech;
+package school.sptech.service;
+
+import school.sptech.Mensagem;
 
 import java.net.URI;//Formatar o link da API do Jira
 import java.net.http.HttpClient;//Responsável por disparar e gerenciar a conexão de rede com a API

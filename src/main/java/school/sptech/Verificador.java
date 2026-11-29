@@ -15,6 +15,10 @@ import school.sptech.enums.Prioridade;
 import school.sptech.enums.StatusChamado;
 import school.sptech.enums.TipoAlerta;
 import school.sptech.exception.ConfiguracaoInvalidaException;
+import school.sptech.provider.JiraServiceProvider;
+import school.sptech.service.EmailAlertaService;
+import school.sptech.service.JiraChamadoService;
+import school.sptech.service.JiraIssueResult;
 
 import java.sql.Timestamp;
 import java.time.DateTimeException;

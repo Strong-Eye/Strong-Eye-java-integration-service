@@ -1,5 +1,6 @@
-package school.sptech;
+package school.sptech.provider;
 
+import school.sptech.Configuracao;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;

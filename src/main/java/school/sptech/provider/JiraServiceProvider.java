@@ -1,5 +1,8 @@
-package school.sptech;
+package school.sptech.provider;
 
+import school.sptech.service.JiraChamadoService;
+import school.sptech.service.JiraConsultaService;
+import school.sptech.Mensagem;
 import school.sptech.dao.IntegracaoJiraDao;
 import school.sptech.entity.EmpresaIntegracaoJira;
 import school.sptech.exception.ConfiguracaoInvalidaException;

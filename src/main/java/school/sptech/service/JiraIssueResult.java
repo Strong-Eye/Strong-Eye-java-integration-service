@@ -1,4 +1,4 @@
-package school.sptech;
+package school.sptech.service;
 
 public class JiraIssueResult {
     private final String key;
