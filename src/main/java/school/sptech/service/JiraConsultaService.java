@@ -373,12 +373,6 @@ public class JiraConsultaService {
                     String responsavelEmail = responsavel == null
                             ? null
                             : responsavel.optString("emailAddress", null);
-                    // print email recebido do Jira para auditoria/diagnóstico
-                    if (responsavelEmail != null && !responsavelEmail.isBlank()) {
-                        Mensagem.mostrar("INFO - Assignee email extraido do Jira: " + responsavelEmail + " (issue=" + jiraKey + ")");
-                    } else {
-                        Mensagem.mostrar("INFO - Assignee vazio para issue: " + jiraKey + " -> responsavelEmail permanecerá NULL (nenhuma atribuição automática)");
-                    }
 
                     Timestamp dataAssumido =
                             buscarDataPrimeiraAtribuicao(jiraKey);
@@ -394,18 +388,6 @@ public class JiraConsultaService {
                                     ? null
                                     : fields.optString("updated")
                     );
-
-                    // log diagnóstico antes do update: mostra o que foi extraído do Jira
-                    try {
-                        String diagnostico = String.format(
-                                "JiraSync - jiraId=%s jiraKey=%s radarId=%d componente=%d responsavelEmail=%s statusJira=%s prioridade=%s dataAssumido=%s dataResolucao=%s dataAtualizacao=%s",
-                                jiraIdTexto, jiraKey, radar.getId(), idComponente,
-                                responsavelEmail, statusJira, prioridadeJira,
-                                dataAssumido, dataResolucao, dataAtualizacao
-                        );
-                        Mensagem.mostrar(diagnostico);
-                        // não grava em arquivo jira-sync.log (removido a pedido)
-                    } catch (Exception ignored) {}
 
                     int linhas = chamadoDao.atualizarDoJira(
                             jiraId,
