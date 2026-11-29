@@ -89,6 +89,22 @@ public class ChamadoDao {
                 dataAssumido, dataResolucao, dataAtualizacao, jiraId);
     }
 
+    // Atualiza campos locais do chamado baseado em leitura (quando não queremos alterar valor_medido)
+    public int atualizarPorId(Integer idChamado, Integer status, String statusJira, String responsavelEmail,
+                              Timestamp dataAssumido, Timestamp dataResolucao, Timestamp dataAtualizacao) {
+        return jdbcTemplate.update("""
+                        UPDATE chamados
+                            SET status = ?, status_jira = ?,
+                                fk_usuario_responsavel = (SELECT u.id FROM usuarios u
+                                                          WHERE LOWER(TRIM(u.email)) = LOWER(TRIM(?))),
+                                data_assumido = COALESCE(data_assumido, ?),
+                                data_resolucao = ?, data_atualizacao = ?
+                        WHERE id = ?;
+                        """,
+                status, statusJira, responsavelEmail,
+                dataAssumido, dataResolucao, dataAtualizacao, idChamado);
+    }
+
     private static void setDouble(PreparedStatement ps, int indice, Double valor) throws SQLException {
         if (valor == null) {
             ps.setNull(indice, Types.FLOAT);
