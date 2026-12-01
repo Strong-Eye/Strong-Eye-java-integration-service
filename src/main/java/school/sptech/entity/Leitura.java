@@ -7,11 +7,13 @@ public class Leitura {
     private Double cpu;
     private Double ram;
     private Double disco;
-    private Double rede;
+    // CORREÇÃO: um único valor de rede, sempre em Mbps (taxa).
+    // Antes existiam "rede" (que recebia o contador acumulado de bytes) e "redeMbps" separados.
     private Double redeMbps;
     private Integer totalProcessos;
     private String dataHora;
 
+    // O parâmetro "rede" agora DEVE ser a taxa em Mbps (o LeitorCsv já passa isso).
     public Leitura(String maquina, String uuid, Double cpu, Double ram, Double disco,
                    Double rede, Integer totalProcessos, String dataHora) {
         this.maquina = maquina;
@@ -19,7 +21,7 @@ public class Leitura {
         this.cpu = cpu;
         this.ram = ram;
         this.disco = disco;
-        this.rede = rede;
+        this.redeMbps = rede;
         this.totalProcessos = totalProcessos;
         this.dataHora = dataHora;
     }
@@ -33,6 +35,9 @@ public class Leitura {
     }
 
     public Double getValorPorComponente(String nomeComponente) {
+        if (nomeComponente == null) {
+            return null;
+        }
         switch (nomeComponente.toLowerCase()) {
             case "cpu":
                 return cpu;
@@ -40,10 +45,12 @@ public class Leitura {
                 return ram;
             case "disco":
                 return disco;
+            // CORREÇÃO: todos esses nomes agora devolvem a taxa em Mbps.
+            // Antes "rede" devolvia o contador bruto de bytes (ex.: 947157927500).
             case "rede":
-                return rede;
-            case "bytes_enviados" :
             case "rede_mbps":
+            case "upload_mbps":
+            case "bytes_enviados": // mantido por compatibilidade, mas o valor é Mbps, não bytes
                 return redeMbps;
             default:
                 return null;
@@ -70,8 +77,9 @@ public class Leitura {
         return disco;
     }
 
+    // Mantido para não quebrar quem já chama getRede(): agora devolve Mbps.
     public Double getRede() {
-        return rede;
+        return redeMbps;
     }
 
     public Integer getTotalProcessos() {
@@ -90,7 +98,7 @@ public class Leitura {
                 ", cpu=" + cpu +
                 ", ram=" + ram +
                 ", disco=" + disco +
-                ", rede=" + rede +
+                ", redeMbps=" + redeMbps +
                 ", totalProcessos=" + totalProcessos +
                 ", dataHora='" + dataHora + '\'' +
                 '}';
