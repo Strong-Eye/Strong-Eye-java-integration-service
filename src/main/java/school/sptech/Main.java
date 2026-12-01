@@ -136,7 +136,6 @@ public class Main {
                 }
             };
 
-
             Runnable ingestWrapper = () -> {
                 if (!ingestRunning.compareAndSet(false, true)) {
                     Mensagem.mostrar("AVISO - job de ingestao ja em execucao, pulando esta vez");

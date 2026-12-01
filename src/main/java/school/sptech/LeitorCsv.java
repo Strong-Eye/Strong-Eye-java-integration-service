@@ -4,10 +4,35 @@ import school.sptech.entity.Leitura;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 public class LeitorCsv {
+
+    // CORREÇÃO: índices das colunas em constantes, conforme o cabeçalho real do CSV (12 colunas):
+    // maquina;uuid;cpu;ram;disco;bytes_enviados_inicio;bytes_enviados_fim;intervalo_seg;
+    // total_processos;total_threads;top_processos;data_hora
+    private static final int COL_MAQUINA = 0;
+    private static final int COL_UUID = 1;
+    private static final int COL_CPU = 2;
+    private static final int COL_RAM = 3;
+    private static final int COL_DISCO = 4;
+    private static final int COL_BYTES_INICIO = 5;
+    private static final int COL_BYTES_FIM = 6;
+    private static final int COL_INTERVALO = 7;
+    private static final int COL_TOTAL_PROCESSOS = 8;
+    private static final int COL_TOTAL_THREADS = 9;   // CORREÇÃO: antes era tratada como parte de top_processos
+    private static final int COL_TOP_PROCESSOS = 10;
+    private static final int COL_DATA_HORA = 11;
+    private static final int TOTAL_COLUNAS = 12;
+
+    // CORREÇÃO: limite único (antes havia 12000 num bloco e 10000 em outro)
+    private static final double MAX_MBPS = 10_000.0;
 
     public static List<Leitura> lerLeituras(BufferedReader leitor) throws IOException {
         List<Leitura> leituras = new ArrayList<>();
@@ -17,97 +42,64 @@ public class LeitorCsv {
 
         String linha;
         while ((linha = leitor.readLine()) != null) {
-            // CSV usa ponto-e-vírgula como separador nas linhas do S3
+            // CORREÇÃO: checa linha em branco ANTES do split
+            if (linha.isBlank()) {
+                continue;
+            }
+
             String[] colunas = linha.split(";", -1);
 
-            if (linha.isBlank() || colunas.length < 9) {
+            // CORREÇÃO: exige as 12 colunas reais (antes aceitava 9+ e deslocava campos)
+            if (colunas.length < TOTAL_COLUNAS) {
                 Mensagem.mostrar("AVISO - Linha ignorada (formato inválido): " + linha);
                 continue;
             }
 
             try {
-                // Os arquivos têm várias colunas; os últimos campos (como top_processos) podem conter separadores.
-                // Mapear os primeiros 9 campos fixos e juntar o restante em top_processos se existir.
-                String maquina = colunas[0].trim();
-                String uuid = colunas[1].trim();
-                Double cpu = paraDecimal(colunas[2]);
-                Double ram = paraDecimal(colunas[3]);
-                Double disco = paraDecimal(colunas[4]);
-                // parse bytes and interval with normalization
-                Double bytesInicio = parseNumeroSeguro(colunas[5]);
-                Double bytesFim = parseNumeroSeguro(colunas[6]);
-                Double intervalo = parseNumeroSeguro(colunas[7]);
-                Integer totalProcessos = paraInteiro(colunas[8]);
-                // juntar o restante como top_processos
-                StringBuilder top = new StringBuilder();
-                if (colunas.length > 9) {
-                    for (int i = 9; i < colunas.length - 1; i++) {
-                        if (top.length() > 0) top.append(';');
-                        top.append(colunas[i]);
-                    }
-                }
-                // último campo expected to be data_hora
-                String dataHora = colunas[colunas.length - 1].trim();
+                String maquina = colunas[COL_MAQUINA].trim();
+                String uuid = colunas[COL_UUID].trim();
+                Double cpu = paraDecimal(colunas[COL_CPU]);
+                Double ram = paraDecimal(colunas[COL_RAM]);
+                Double disco = paraDecimal(colunas[COL_DISCO]);
 
-                // calcular rede em Mbps a partir dos bytes e do intervalo
-                Double redeMbps = null;
-                try {
-                    if (bytesInicio != null && bytesFim != null && intervalo != null) {
-                        double delta = bytesFim - bytesInicio;
-                        // validações básicas
-                        if (delta < 0) {
-                            Mensagem.mostrar("AVISO - Leitura " + uuid + " em " + dataHora + " -> contador reiniciado (delta<0)");
-                        } else if (intervalo <= 0.0) {
-                            Mensagem.mostrar("AVISO - Leitura " + uuid + " em " + dataHora + " -> intervalo inválido: " + intervalo);
-                        } else {
-                            double bytesPorSegundo = delta / intervalo;
-                            double mbps = (bytesPorSegundo * 8.0) / 1_000_000.0;
-                            // limites sensatos: rejeitar valores absurdos
-                            final double MAX_MBPS = 12000.0; // 12 Gbps
-                            final double MAX_BYTES_PER_SEC = 1.5e9; // ~1.5 billion bytes/s
-                            if (bytesPorSegundo > MAX_BYTES_PER_SEC || mbps > MAX_MBPS) {
-                                Mensagem.mostrar("AVISO - Leitura " + uuid + " em " + dataHora + " -> valor fora do limite: mbps=" + mbps + " bytes/s=" + bytesPorSegundo);
-                                // logar raw data para análise
-                                try {
-                                    java.nio.file.Path logsDir = java.nio.file.Paths.get("logs");
-                                    if (!java.nio.file.Files.exists(logsDir)) java.nio.file.Files.createDirectories(logsDir);
-                                    java.nio.file.Path p = logsDir.resolve("problematic-readings.log");
-                                    String row = String.format("%s | uuid=%s | data=%s | bytesInicio=%s | bytesFim=%s | intervalo=%s | delta=%s | bytes/s=%.3f | mbps=%.3f\n",
-                                            java.time.OffsetDateTime.now(), uuid, dataHora, bytesInicio, bytesFim, intervalo, delta, bytesPorSegundo, mbps);
-                                    java.nio.file.Files.writeString(p, row, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
-                                } catch (Exception ignore) {}
-                            } else {
-                                redeMbps = Math.round(mbps * 1000.0) / 1000.0; // 3 casas
-                            }
-                        }
-                    }
-                } catch (Exception ex) {
-                    Mensagem.mostrar("AVISO - erro calculando rede para leitura " + uuid + ": " + ex.getMessage());
-                }
+                Double bytesInicio = parseNumeroSeguro(colunas[COL_BYTES_INICIO]);
+                Double bytesFim = parseNumeroSeguro(colunas[COL_BYTES_FIM]);
+                Double intervalo = parseNumeroSeguro(colunas[COL_INTERVALO]);
 
+                Integer totalProcessos = paraInteiro(colunas[COL_TOTAL_PROCESSOS]);
+                // CORREÇÃO: threads e top_processos agora são lidos das colunas certas.
+                // Não são passados ao construtor porque Leitura (do jeito que me mostrou) não os recebe.
+                Integer totalThreads = paraInteiro(colunas[COL_TOTAL_THREADS]);
+                String topProcessos = colunas[COL_TOP_PROCESSOS].trim();
+                String dataHora = colunas[COL_DATA_HORA].trim();
+
+                Double redeMbps = calcularRedeMbps(uuid, dataHora, bytesInicio, bytesFim, intervalo);
+
+                // BUG PRINCIPAL CORRIGIDO: antes passava "bytesFim" (contador acumulado, ex.: 947157927500)
+                // na posição 6 do construtor, e era isso que acabava como "upload_mbps".
+                // Agora a posição recebe a taxa calculada em Mbps.
+                // OBS: se o parâmetro 6 de Leitura tiver outro significado (ex.: "bytesEnviados"),
+                // ajuste a classe Leitura para que esse campo seja o upload_mbps.
                 Leitura leituraObj = new Leitura(
                         maquina,
                         uuid,
                         cpu,
                         ram,
                         disco,
-                        bytesFim,
+                        redeMbps,
                         totalProcessos,
                         dataHora
                 );
                 leituraObj.setRedeMbps(redeMbps);
-                // log apenas quando leitura está fora do padrão (inválida ou mbps absurdo)
+
                 if (redeMbps == null) {
-                    Mensagem.mostrar(String.format("AVISO - Leitura %s em %s -> rede_mbps inválido (bytesInicio=%s bytesFim=%s intervalo=%s)", uuid, dataHora, bytesInicio, bytesFim, intervalo));
-                } else {
-                    // caso o valor calculado seja maior que o limite sensato, logamos como aviso
-                    final double MAX_MBPS = 10000.0;
-                    if (redeMbps > MAX_MBPS) {
-                        Mensagem.mostrar(String.format("AVISO - Leitura %s em %s -> mbps absurdo calculado=%.3f (bytesInicio=%s bytesFim=%s intervalo=%s)", uuid, dataHora, redeMbps, bytesInicio, bytesFim, intervalo));
-                        // não aceitar esse valor: marcar como inválido
-                        leituraObj.setRedeMbps(null);
-                    }
+                    Mensagem.mostrar(String.format(
+                            "AVISO - Leitura %s em %s -> rede_mbps inválido (bytesInicio=%s bytesFim=%s intervalo=%s)",
+                            uuid, dataHora, bytesInicio, bytesFim, intervalo));
                 }
+                // CORREÇÃO: removido o segundo "if (redeMbps > MAX_MBPS)", que era redundante:
+                // o limite já é aplicado dentro de calcularRedeMbps.
+
                 leituras.add(leituraObj);
             } catch (NumberFormatException e) {
                 Mensagem.mostrar("AVISO - Linha ignorada (número inválido): " + linha);
@@ -117,38 +109,101 @@ public class LeitorCsv {
         return leituras;
     }
 
+    /**
+     * Calcula a taxa de upload em Mbps a partir do contador de bytes no início e no fim do intervalo.
+     * Retorna null se os dados forem inválidos ou o valor ficar fora do limite sensato.
+     */
+    private static Double calcularRedeMbps(String uuid, String dataHora,
+                                           Double bytesInicio, Double bytesFim, Double intervalo) {
+        if (bytesInicio == null || bytesFim == null || intervalo == null) {
+            return null;
+        }
+
+        double delta = bytesFim - bytesInicio;
+
+        if (delta < 0) {
+            Mensagem.mostrar("AVISO - Leitura " + uuid + " em " + dataHora + " -> contador reiniciado (delta<0)");
+            return null;
+        }
+        if (intervalo <= 0.0) {
+            Mensagem.mostrar("AVISO - Leitura " + uuid + " em " + dataHora + " -> intervalo inválido: " + intervalo);
+            return null;
+        }
+
+        double bytesPorSegundo = delta / intervalo;
+        double mbps = (bytesPorSegundo * 8.0) / 1_000_000.0;
+
+        if (mbps > MAX_MBPS) {
+            Mensagem.mostrar("AVISO - Leitura " + uuid + " em " + dataHora
+                    + " -> valor fora do limite: mbps=" + mbps + " bytes/s=" + bytesPorSegundo);
+            registrarLeituraProblematica(uuid, dataHora, bytesInicio, bytesFim, intervalo, delta, bytesPorSegundo, mbps);
+            return null;
+        }
+
+        return Math.round(mbps * 1000.0) / 1000.0; // 3 casas decimais
+    }
+
+    private static void registrarLeituraProblematica(String uuid, String dataHora,
+                                                     Double bytesInicio, Double bytesFim, Double intervalo,
+                                                     double delta, double bytesPorSegundo, double mbps) {
+        try {
+            Path logsDir = Paths.get("logs");
+            if (!Files.exists(logsDir)) {
+                Files.createDirectories(logsDir);
+            }
+            Path arquivo = logsDir.resolve("problematic-readings.log");
+            String registro = String.format(
+                    "%s | uuid=%s | data=%s | bytesInicio=%s | bytesFim=%s | intervalo=%s | delta=%s | bytes/s=%.3f | mbps=%.3f%n",
+                    OffsetDateTime.now(), uuid, dataHora, bytesInicio, bytesFim, intervalo, delta, bytesPorSegundo, mbps);
+            Files.writeString(arquivo, registro, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (Exception ignorado) {
+            // log é opcional: falha aqui não pode derrubar a leitura
+        }
+    }
+
     private static Double paraDecimal(String texto) {
         if (estaVazio(texto)) {
             return null;
         }
-        return Double.valueOf(texto.trim());
+        // CORREÇÃO: usa o parser seguro (aceita vírgula ou ponto decimal)
+        return parseNumeroSeguro(texto);
     }
 
+    /**
+     * CORREÇÃO: antes fazia replaceAll(",", ""), que transformava "0,25" em "25" e "1234,5" em "12345".
+     * Agora identifica qual separador é o decimal.
+     */
     private static Double parseNumeroSeguro(String texto) {
         if (texto == null) return null;
         String s = texto.trim();
-        if (s.isEmpty()) return null;
-        // remover aspas
-        if ((s.startsWith("\"") && s.endsWith("\"")) || (s.startsWith("'") && s.endsWith("'"))) {
+        if (s.isEmpty() || s.equalsIgnoreCase("None")) return null;
+
+        // remove aspas
+        if (s.length() >= 2
+                && ((s.startsWith("\"") && s.endsWith("\"")) || (s.startsWith("'") && s.endsWith("'")))) {
             s = s.substring(1, s.length() - 1);
         }
-        // remover separadores de milhar comuns
-        s = s.replaceAll("\\s+", "");
-        s = s.replaceAll(",", "");
-        // agora tentar parse com ponto como decimal
+
+        // remove espaços e NBSP
+        s = s.replace("\u00A0", "").replaceAll("\\s+", "");
+
+        int ultimaVirgula = s.lastIndexOf(',');
+        int ultimoPonto = s.lastIndexOf('.');
+
+        if (ultimaVirgula >= 0 && ultimoPonto >= 0) {
+            if (ultimaVirgula > ultimoPonto) {
+                s = s.replace(".", "").replace(',', '.'); // 1.234,56
+            } else {
+                s = s.replace(",", "");                    // 1,234.56
+            }
+        } else if (ultimaVirgula >= 0) {
+            s = s.replace(',', '.');                       // 1234,5
+        }
+
         try {
             return Double.parseDouble(s);
-        } catch (Exception e) {
-            try {
-                // tentar substituir vírgula por ponto
-                // remover espaço comum e NBSP (\u00A0), depois trocar vírgula por ponto
-                String alt = s.replace("\u00A0", "")
-                        .replace(" ", "")
-                        .replace(',', '.');
-                return Double.parseDouble(alt);
-            } catch (Exception ex) {
-                return null;
-            }
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 
@@ -160,6 +215,8 @@ public class LeitorCsv {
     }
 
     private static boolean estaVazio(String texto) {
+        // CORREÇÃO: protege contra null (antes dava NullPointerException)
+        if (texto == null) return true;
         String valor = texto.trim();
         return valor.isEmpty() || valor.equalsIgnoreCase("None");
     }
